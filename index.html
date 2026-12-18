@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>部訂成語大冒險 - 教育部成語典國小常考 100 則互動學習遊戲</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導覽與篩選列 -->
+    <header class="topbar">
+      <div class="brand" id="btn-home" title="回到大廳" role="button" tabindex="0">
+        <div class="seal-logo" aria-hidden="true">成</div>
+        <div class="brand-text">
+          <h1>部訂成語大冒險</h1>
+          <span class="subtitle">教育部《成語典》・國小常考 100 則</span>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="selector-group">
+          <label for="category-select">主題</label>
+          <select id="category-select"></select>
+        </div>
+        <div class="selector-group">
+          <label for="level-select">難度</label>
+          <select id="level-select"></select>
+        </div>
+        <button id="btn-zhuyin-toggle" class="btn-chip chip-ink active" title="切換測驗與圖鑑中的注音顯示">
+          ㄅㄆ 注音：開
+        </button>
+        <button id="btn-starred-mode" class="btn-chip" title="只練習標記星號的不熟或答錯成語">
+          ⭐ 不熟收藏 (<span id="starred-count">0</span>)
+        </button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill level-pill" title="累積書院積分晉升學位">
+          <span class="stat-icon">🏮</span>
+          <div>
+            <div class="stat-label" id="player-title">Lv.1 成語小學童</div>
+            <div class="xp-track"><div class="xp-fill" id="xp-bar" style="width: 0%"></div></div>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon">📜</span>
+          <div>
+            <div class="stat-label">累積經驗</div>
+            <div class="stat-value" id="total-xp">0</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main id="main-container">
+      <!-- 1. 遊戲大廳 Lobby -->
+      <section id="view-lobby" class="view active">
+        <div class="hero-banner">
+          <div class="hero-content">
+            <span class="badge-tag">教育部《成語典》・精選國小高頻必考 100 則</span>
+            <h2>讀故事、玩成語，化身國學小達人！</h2>
+            <p>
+              先挑選上方主題與難度，再從五大關卡開始挑戰。全新加入<strong>「看故事猜成語」</strong>閱讀素養題型，每則成語皆附專屬短篇故事、台灣注音、典故出處、造句、錯別字干擾項與台灣國語朗讀功能！
+            </p>
+            <div class="hero-meta-row">
+              <div class="current-scope-box">
+                <span>目前題庫範圍：</span>
+                <strong id="scope-summary">全部主題 · 全部難度 (100 則)</strong>
+              </div>
+              <div class="round-size-box">
+                <label for="round-size-select">每輪題數：</label>
+                <select id="round-size-select">
+                  <option value="10" selected>10 題（輕鬆闖關）</option>
+                  <option value="20">20 題（進階特訓）</option>
+                  <option value="all">全部題目（完整挑戰）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="hero-emblem" aria-hidden="true">
+            <div class="emblem-stamp">書香<br/>雅韻</div>
+          </div>
+        </div>
+
+        <div class="mode-grid">
+          <article class="mode-card card-story featured-card" data-mode="story">
+            <span class="new-ribbon">NEW 推薦</span>
+            <div class="mode-icon">📜</div>
+            <h3>看故事猜成語</h3>
+            <p>閱讀一篇生動的寓言、歷史典故或生活短篇故事，推敲其中蘊含的道理與情境，選出最貼切的成語！</p>
+            <div class="mode-meta">
+              <span>📖 閱讀素養</span>
+              <span>🔊 故事朗讀</span>
+              <span>💡 線索提示</span>
+            </div>
+            <button class="btn-vermilion">開始讀故事</button>
+          </article>
+
+          <article class="mode-card card-quiz" data-mode="quiz">
+            <div class="mode-icon">🎯</div>
+            <h3>釋義與語境快問快答</h3>
+            <p>隨機挑戰「看釋義選成語」與「例句克漏字」，支援連擊 Combo 加分與完整典故解析。</p>
+            <div class="mode-meta">
+              <span>⚡ 連擊加分</span>
+              <span>🧩 語境填空</span>
+            </div>
+            <button class="btn-primary">開始測驗</button>
+          </article>
+
+          <article class="mode-card card-blank" data-mode="blank">
+            <div class="mode-icon">✍️</div>
+            <h3>成語填字捉蟲</h3>
+            <p>挖空 2 個最容易寫錯的關鍵字，從混有同音／形近錯別字的方塊中挑出正確漢字，寫作文不再寫錯字！</p>
+            <div class="mode-meta">
+              <span>🔍 抓錯別字</span>
+              <span>🧠 字形強化</span>
+            </div>
+            <button class="btn-primary">開始捉蟲</button>
+          </article>
+
+          <article class="mode-card card-match" data-mode="match">
+            <div class="mode-icon">🧩</div>
+            <h3>成語釋義消消樂</h3>
+            <p>限時 6 組配對挑戰！將「四字成語」與對應的「正確釋義」快速消除，越快通關經驗值越高。</p>
+            <div class="mode-meta">
+              <span>⏱️ 計時競速</span>
+              <span>✨ 速度獎勵</span>
+            </div>
+            <button class="btn-primary">開始配對</button>
+          </article>
+
+          <article class="mode-card card-study" data-mode="study">
+            <div class="mode-icon">📖</div>
+            <h3>成語圖鑑＆3D翻轉卡</h3>
+            <p>完整瀏覽 100 則成語，支援 3D 翻轉卡、關鍵字搜尋、閱讀完整故事與台灣國語語音朗讀。</p>
+            <div class="mode-meta">
+              <span>🃏 翻轉記憶卡</span>
+              <span>🔎 即時搜尋</span>
+            </div>
+            <button class="btn-secondary">翻閱圖鑑</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. 看故事猜成語 Story Mode (NEW) -->
+      <section id="view-story" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span id="story-progress-text">第 1 / 10 題</span>
+              <span id="story-combo-badge" class="combo-badge hidden">🔥 2 Combo!</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="story-progress-bar"></div></div>
+          </div>
+          <div class="score-box">本局得分：<strong id="story-score">0</strong></div>
+        </div>
+
+        <div class="question-card story-card-shell">
+          <div class="q-top-row">
+            <span class="chapter-badge" id="story-category">寓言故事</span>
+            <span class="level-badge" id="story-level">基礎</span>
+            <button class="btn-star-toggle" id="story-star" title="加入/移除不熟收藏">☆</button>
+          </div>
+
+          <p class="q-prompt-label">請仔細閱讀下面的故事，想想看哪一則成語最符合故事的意思：</p>
+
+          <div class="story-scroll">
+            <div class="story-scroll-head">
+              <h3 id="story-title">📖 故事標題</h3>
+              <div class="story-tools">
+                <button class="btn-tool" id="btn-story-speak" type="button">🔊 朗讀故事</button>
+                <button class="btn-tool" id="btn-story-hint" type="button">💡 小提示</button>
+              </div>
+            </div>
+            <p class="story-body" id="story-text"></p>
+            <div class="story-hint-box hidden" id="story-hint-box"></div>
+          </div>
+
+          <div class="options-grid" id="story-options"></div>
+          <div class="feedback-banner hidden" id="story-feedback"></div>
+        </div>
+      </section>
+
+      <!-- 3. 釋義與語境快問快答 Quiz Mode -->
+      <section id="view-quiz" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span id="quiz-progress-text">第 1 / 10 題</span>
+              <span id="quiz-combo-badge" class="combo-badge hidden">🔥 2 Combo!</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="quiz-progress-bar"></div></div>
+          </div>
+          <div class="score-box">本局得分：<strong id="quiz-score">0</strong></div>
+        </div>
+
+        <div class="question-card">
+          <div class="q-top-row">
+            <span class="chapter-badge" id="quiz-category">寓言故事</span>
+            <span class="level-badge" id="quiz-level">基礎</span>
+            <span class="type-badge" id="quiz-type-badge">釋義選擇</span>
+            <button class="btn-tool btn-tool-inline" id="btn-quiz-speak" type="button">🔊 朗讀題目</button>
+            <button class="btn-star-toggle" id="quiz-star" title="加入/移除不熟收藏">☆</button>
+          </div>
+          <p class="q-prompt-label" id="quiz-prompt-label">請選出最符合下列釋義的成語：</p>
+          <div class="q-main-box" id="quiz-main-text"></div>
+          <div class="options-grid" id="quiz-options"></div>
+          <div class="feedback-banner hidden" id="quiz-feedback"></div>
+        </div>
+      </section>
+
+      <!-- 4. 成語填字捉蟲 Blank Mode -->
+      <section id="view-blank" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span id="blank-progress-text">第 1 / 10 題</span>
+              <span id="blank-streak-text">連續答對：0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="blank-progress-bar"></div></div>
+          </div>
+          <div class="score-box">本局得分：<strong id="blank-score">0</strong></div>
+        </div>
+
+        <div class="question-card">
+          <div class="q-top-row">
+            <span class="chapter-badge" id="blank-category">寓言故事</span>
+            <span class="level-badge" id="blank-level">基礎</span>
+            <button class="btn-star-toggle" id="blank-star" title="加入/移除不熟收藏">☆</button>
+          </div>
+          <p class="q-prompt-label">根據釋義提示，點擊下方正確的漢字方塊填入空格中（小心同音與形近錯別字！）：</p>
+          <div class="q-meaning-hint" id="blank-meaning"></div>
+
+          <div class="idiom-slots" id="blank-slots"></div>
+
+          <div class="blank-actions">
+            <button class="btn-tool" id="btn-blank-hint" type="button">💡 提示一字</button>
+            <button class="btn-tool" id="btn-blank-clear" type="button">🔄 清除重填</button>
+          </div>
+
+          <div class="char-bank" id="blank-char-bank"></div>
+          <div class="feedback-banner hidden" id="blank-feedback"></div>
+        </div>
+      </section>
+
+      <!-- 5. 成語釋義消消樂 Match Mode -->
+      <section id="view-match" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="match-status">
+            <span>配對進度：<strong id="match-pairs-count">0 / 6</strong></span>
+            <span>⏱️ 時間：<strong id="match-timer">0.0</strong> 秒</span>
+          </div>
+          <button class="btn-secondary btn-sm" id="btn-match-restart">🔄 重新洗牌</button>
+        </div>
+        <p class="match-instruction">點擊一張<strong>成語卡</strong>與一張對應的<strong>釋義卡</strong>進行配對消除！</p>
+        <div class="match-board" id="match-board"></div>
+      </section>
+
+      <!-- 6. 成語圖鑑＆3D翻轉卡 Study Mode -->
+      <section id="view-study" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="study-tabs">
+            <button class="tab-btn active" data-study-tab="flashcard">🃏 3D 翻轉卡</button>
+            <button class="tab-btn" data-study-tab="list">📋 成語總表</button>
+          </div>
+          <div class="search-wrap">
+            <input type="text" id="study-search" placeholder="🔍 搜尋成語、釋義或故事關鍵字..." />
+          </div>
+        </div>
+
+        <!-- 3D 翻轉卡子視圖 -->
+        <div id="study-flashcard-pane" class="study-pane active">
+          <div class="flashcard-stage">
+            <div class="flashcard" id="flashcard">
+              <div class="flashcard-face flashcard-front">
+                <div class="fc-top">
+                  <div class="fc-tags">
+                    <span class="chapter-badge" id="fc-category">寓言故事</span>
+                    <span class="level-badge" id="fc-level">基礎</span>
+                  </div>
+                  <button class="btn-star-toggle" id="fc-star" title="收藏/取消收藏">☆</button>
+                </div>
+
+                <div class="fc-center">
+                  <div class="fc-zhuyin" id="fc-zhuyin">ㄎㄜˋ ㄓㄡ ㄑㄧㄡˊ ㄐㄧㄢˋ</div>
+                  <div class="fc-idiom" id="fc-idiom">刻舟求劍</div>
+                  <button class="btn-tool fc-speak-btn" id="fc-speak-idiom" type="button">🔊 朗讀成語</button>
+                </div>
+
+                <span class="fc-flip-hint">點擊卡片翻面查看釋義、故事與造句 ↻（支援鍵盤 ← → 換卡、空白鍵翻面）</span>
+              </div>
+
+              <div class="flashcard-face flashcard-back">
+                <div class="fc-top">
+                  <strong class="fc-back-title" id="fc-back-title">刻舟求劍</strong>
+                  <span class="fc-origin-pill" id="fc-origin">《呂氏春秋・察今》</span>
+                </div>
+
+                <div class="fc-back-scroll">
+                  <div class="fc-section">
+                    <span class="fc-sec-label">釋義</span>
+                    <p id="fc-meaning"></p>
+                  </div>
+                  <div class="fc-section">
+                    <span class="fc-sec-label">故事（<span id="fc-story-title"></span>）</span>
+                    <p id="fc-story"></p>
+                  </div>
+                  <div class="fc-section">
+                    <span class="fc-sec-label">造句</span>
+                    <p id="fc-example"></p>
+                  </div>
+                  <div class="fc-rel-row">
+                    <div class="fc-rel-group">
+                      <span class="fc-rel-label">近義詞：</span>
+                      <span id="fc-synonyms" class="fc-chips"></span>
+                    </div>
+                    <div class="fc-rel-group">
+                      <span class="fc-rel-label">反義詞：</span>
+                      <span id="fc-antonyms" class="fc-chips antonym"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="fc-back-actions">
+                  <button class="btn-tool" id="fc-speak-story" type="button">🔊 朗讀故事</button>
+                  <button class="btn-tool" id="fc-speak-meaning" type="button">🔊 朗讀釋義</button>
+                  <span class="fc-flip-hint-inline">點空白處翻回正面 ↺</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-nav">
+            <button class="btn-secondary" id="fc-prev">← 上一則</button>
+            <span id="fc-counter">1 / 100</span>
+            <button class="btn-secondary" id="fc-next">下一則 →</button>
+          </div>
+        </div>
+
+        <!-- 成語總表子視圖 -->
+        <div id="study-list-pane" class="study-pane">
+          <div class="table-meta-info">共顯示 <strong id="table-count">100</strong> 則成語（點擊「故事」按鈕可展開閱讀完整短篇故事）</div>
+          <div class="idiom-table-wrap">
+            <table class="idiom-table">
+              <thead>
+                <tr>
+                  <th style="width: 52px;">星號</th>
+                  <th style="width: 145px;">成語／注音</th>
+                  <th style="width: 112px;">主題／難度</th>
+                  <th>釋義、出處與造句</th>
+                  <th style="width: 115px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="study-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 結算畫面 Result View -->
+      <section id="view-result" class="view">
+        <div class="result-card">
+          <div class="result-seal" id="result-seal">甲</div>
+          <h2 id="result-title">本輪闖關大功告成！</h2>
+          <p class="result-subtitle" id="result-subtitle">每日累積成語力，閱讀理解與寫作表達一起進步！</p>
+
+          <div class="result-metrics">
+            <div class="metric-box">
+              <span class="metric-label">獲得經驗值</span>
+              <strong class="metric-value" id="res-score">+100</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">成績／表現</span>
+              <strong class="metric-value" id="res-accuracy">100%</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">新收錄不熟</span>
+              <strong class="metric-value" id="res-missed">0 則</strong>
+            </div>
+          </div>
+
+          <div class="missed-review hidden" id="res-missed-box">
+            <h4>⭐ 答錯的成語已自動收錄至「不熟收藏」，可隨時回來特訓：</h4>
+            <div class="missed-tags" id="res-missed-tags"></div>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn-secondary" data-back>🏮 回到大廳</button>
+            <button class="btn-vermilion" id="btn-play-again">🔄 再挑戰一輪</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 故事檢視彈窗（用於總表閱讀故事） -->
+    <div id="story-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <button class="modal-close" id="modal-close" aria-label="關閉">✕</button>
+        <div class="modal-head">
+          <span class="chapter-badge" id="modal-cat"></span>
+          <span class="level-badge" id="modal-lvl"></span>
+        </div>
+        <h3 class="modal-idiom" id="modal-idiom"></h3>
+        <div class="modal-zhuyin" id="modal-zhuyin"></div>
+        <div class="modal-story-box">
+          <h4 id="modal-story-title"></h4>
+          <p id="modal-story-text"></p>
+        </div>
+        <p class="modal-line"><strong>釋義：</strong><span id="modal-meaning"></span></p>
+        <p class="modal-line"><strong>出處：</strong><span id="modal-origin"></span></p>
+        <p class="modal-line"><strong>造句：</strong><span id="modal-example"></span></p>
+        <div class="modal-actions">
+          <button class="btn-tool" id="modal-speak-story" type="button">🔊 朗讀故事</button>
+          <button class="btn-tool" id="modal-speak-idiom" type="button">🔊 朗讀成語</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>部訂成語大冒險 · 依據教育部《成語典》國小常見高頻成語編寫（共 100 則）· 支援 GitHub Pages 靜態部署</p>
+    </footer>
+  </div>
+
+  <script src="idioms.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
